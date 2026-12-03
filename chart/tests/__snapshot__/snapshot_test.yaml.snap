@@ -116,13 +116,16 @@ templated manifests should match snapshot:
       template:
         metadata:
           annotations:
-            azimuth.stackhpc.com/config-hash: eba1446f618a9b1ec69332b5ce117c7c90f0b442e827c7ff0a7517205169f970
+            azimuth.stackhpc.com/config-hash: ef1bcd98db1473e174f5064e3b811d1bdeee628a551a70ce64b6f42ce17f9135
           labels:
             app.kubernetes.io/instance: RELEASE-NAME
             app.kubernetes.io/name: azimuth-apps-operator
         spec:
           containers:
-            - image: ghcr.io/azimuth-cloud/azimuth-apps-operator:main
+            - env:
+                - name: LOG_LEVEL
+                  value: info
+              image: ghcr.io/azimuth-cloud/azimuth-apps-operator:main
               imagePullPolicy: IfNotPresent
               name: operator
               ports:
@@ -168,6 +171,7 @@ templated manifests should match snapshot:
       defaults.yaml: |
         {}
       user-config.yaml: |
+        loggingLevel: info
         zenithOperator:
           chartName: zenith-operator
           chartRepo: https://azimuth-cloud.github.io/zenith
