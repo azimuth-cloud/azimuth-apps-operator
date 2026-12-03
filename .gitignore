@@ -3,3 +3,9 @@ __pycache__
 .python-version
 chart/charts/*
 chart/Chart.lock
+cover/
+.coverage*
+.coverage/*
+!.coveragerc
+diff-cover.md
+.tox

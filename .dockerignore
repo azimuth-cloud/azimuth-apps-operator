@@ -10,6 +10,8 @@ Dockerfile
 .github
 .gitignore
 .python-version
+.venv/*
 chart
 CODEOWNERS
+CONTRIBUTING.md
 tilt-component.yaml
