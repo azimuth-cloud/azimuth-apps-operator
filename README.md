@@ -1,36 +1,24 @@
 # azimuth-apps-operator
 
-This operator has an app template and app CRD.
+This operator installs Helm apps on an existing Kubernetes cluster using Flux.
+Azimuth uses it in [standalone mode](https://github.com/azimuth-cloud/azimuth-config/blob/devel/docs/configuration/17-standalone-mode.md).
+For the default installation of apps on Azimuth-managed Cluster API clusters, see the [Kubernetes apps guide](https://github.com/azimuth-cloud/azimuth-config/blob/devel/docs/configuration/11-kubernetes-apps.md).
 
-Zenith operators are also attached to watch
-cluster kubeconfigs. It finds the secrets
-by looking for secrets with the label:
-```yaml
-labels:
-  "apps.azimuth-cloud.io/default-kubeconfig": "whatever"
-```
-Note the Zenith operator installs the Zenith
-reservation and client CRDs into the target cluster,
-allowing the target cluster to register
-Zenith services.
+An `AppTemplate` specifies a Helm chart and the versions available to users.
+An `App` selects a template version and names the Secret and key containing the target cluster's kubeconfig.
+The operator creates a Flux `HelmRepository`, `HelmChart` and `HelmRelease` in the app's namespace on the management cluster.
+By default, Flux installs the release on the cluster identified by that kubeconfig.
 
-When you create an instance of the App CRD
-we created FluxCD resources to manage the 
-helm release on the target cluster,
-as described by the app template.
+## Check an app
 
-Note this operator is looking for Zenith
-reservation CRDs that are in the above
-helm release.
-When it finds a Zenith reservation, we track
-the state of those, and make the links to them
-available in the status of the App CRD.
+On the management cluster, select the tenancy namespace and run `kubectl get apps.apps.azimuth-cloud.io`.
+The phase is `Deployed` when Flux reports that the repository, chart and release are ready.
+If the phase is `Failed`, check `status.failureMessage` on the `App`.
 
-To manage credentials for the Zenith service,
-we also create instances of the identity operator's
-Platform CRD.
-This is required for any Zenith service
-that needs OIDC auth.
-Zenith sync service waits for the identity
-operator to create the secrets it needs for
-OIDC, triggered by the Platform CRD we manage.
+## Services exposed through Zenith
+
+The operator watches Secrets labelled `apps.azimuth-cloud.io/default-kubeconfig` and deploys a Zenith operator to watch each corresponding cluster.
+When a reservation from an app's Helm release is ready, the apps operator records its service address in `status.services`.
+It also passes the services to the [identity operator](https://github.com/azimuth-cloud/azimuth-identity-operator) in a `Platform` resource so that Zenith can use OIDC for access control.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the test commands.
