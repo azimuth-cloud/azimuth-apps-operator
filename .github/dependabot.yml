@@ -9,6 +9,7 @@ updates:
     schedule:
       # Check for new versions weekly
       interval: weekly
+      day: tuesday
     # Update all actions in a single PR
     groups:
       github-actions:
@@ -25,8 +26,9 @@ updates:
   - package-ecosystem: pip
     directory: "/"
     schedule:
-      # Check for new versions daily
-      interval: daily
+      # Check for new versions weekly
+      interval: weekly
+      day: tuesday
     groups:
       pip-updates:
         patterns: ["*"]
